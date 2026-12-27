@@ -3109,8 +3109,23 @@ function openAddMemberModal() {
     else if (type === 'expense') { prefix = '520'; cat = 'المصروفات التشغيلية'; nature = 'مدين'; }
     else if (type === 'non_operating_expense') { prefix = '530'; cat = 'مصاريف أخرى غير تشغيلية'; nature = 'مدين'; }
     else if (type === 'asset') { prefix = '120'; cat = 'الأصول والممتلكات'; nature = 'مدين'; }
+    else if (type === 'bank') { prefix = '111'; cat = 'النقدية والبنوك'; nature = 'مدين'; }
+    else if (type === 'cash') { prefix = '111'; cat = 'النقدية والبنوك'; nature = 'مدين'; }
 
-    let code = prefix + Math.floor(10 + Math.random() * 89);
+    // الترقيم التسلسلي التلقائي الحقيقي بدون أي تكرار (يأخذ أعلى رقم فعلي في نفس الفئة ويضيف 1)
+    let maxNum = 0;
+    chartOfAccounts.forEach(acc => {
+      const cStr = String(acc.code || '').trim();
+      if (cStr.startsWith(prefix) && /^\d+$/.test(cStr)) {
+        const num = parseInt(cStr, 10);
+        if (num > maxNum) maxNum = num;
+      }
+    });
+    let code = maxNum > 0 ? String(maxNum + 1) : (prefix + '1');
+    // حماية إضافية لضمان عدم التكرار مطلقاً
+    while (chartOfAccounts.some(a => String(a.code).trim() === code)) {
+      code = String(parseInt(code, 10) + 1);
+    }
     chartOfAccounts.push({ code, name, cat, base: type, nature });
 
     if (type === 'asset') {

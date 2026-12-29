@@ -645,32 +645,7 @@
         </div>
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
-        <button class="btn btn-primary" onclick="switchTab('tab-invoice')">
-          <i class="fa-solid fa-file-invoice-dollar"></i> إصدار فاتورة
-        </button>
-        <button class="btn btn-secondary" onclick="switchTab('tab-entry')">
-          <i class="fa-solid fa-plus-circle"></i> تسجيل قيد
-        </button>
-      </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
-        <button class="btn btn-danger" onclick="openQuickExpenseModal()">
-          <i class="fa-solid fa-receipt"></i> تسجيل مصروف
-        </button>
-        <button class="btn btn-success" onclick="openOtherIncomeModal()">
-          <i class="fa-solid fa-hand-holding-dollar"></i> إيرادات أخرى / قبض
-        </button>
-      </div>
-
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
-        <button class="btn btn-outline" style="border-style: solid; margin-bottom:0;" onclick="openItemCardModal()">
-          <i class="fa-solid fa-box-open"></i> بطاقة صنف جديدة
-        </button>
-        <button class="btn btn-outline" style="border-style: solid; margin-bottom:0;" onclick="openAddAccountModal()">
-          <i class="fa-solid fa-folder-plus"></i> إضافة حساب / أصل
-        </button>
-      </div>
     </div>
 
     <!-- Tab 2: Smart Invoices -->
@@ -1198,11 +1173,20 @@
     <button type="button" class="fab-action-btn" onclick="fabQuickAction('purchase')">
       <i class="fa-solid fa-cart-shopping" style="color:#f59e0b;"></i> فاتورة مشتريات جديدة
     </button>
+    <button type="button" class="fab-action-btn" onclick="fabQuickAction('entry')">
+      <i class="fa-solid fa-plus-circle" style="color:#64748b;"></i> تسجيل قيد يومية
+    </button>
     <button type="button" class="fab-action-btn" onclick="fabQuickAction('expense')">
       <i class="fa-solid fa-receipt" style="color:#ef4444;"></i> تسجيل مصروف سريع
     </button>
     <button type="button" class="fab-action-btn" onclick="fabQuickAction('income')">
       <i class="fa-solid fa-hand-holding-dollar" style="color:#10b981;"></i> سند قبض / إيراد آخر
+    </button>
+    <button type="button" class="fab-action-btn" onclick="fabQuickAction('item')">
+      <i class="fa-solid fa-box-open" style="color:#0284c7;"></i> بطاقة صنف جديدة
+    </button>
+    <button type="button" class="fab-action-btn" onclick="fabQuickAction('account')">
+      <i class="fa-solid fa-folder-plus" style="color:#7c3aed;"></i> إضافة حساب / أصل
     </button>
   </div>
   <button type="button" class="fab-main-btn" id="fab-main-btn" onclick="toggleFabMenu()" title="إجراءات سريعة">
@@ -5621,6 +5605,12 @@ function openAddMemberModal() {
       openQuickExpenseModal();
     } else if (type === 'income') {
       openOtherIncomeModal();
+    } else if (type === 'entry') {
+      switchTab('tab-entry');
+    } else if (type === 'item') {
+      openItemCardModal();
+    } else if (type === 'account') {
+      openAddAccountModal();
     } else if (type === 'ai_scan') {
       switchTab('tab-invoice');
       setTimeout(() => { startLiveCamera(); }, 150);

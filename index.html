@@ -1034,7 +1034,7 @@
 
       <div class="settings-card">
         <div style="font-weight: 700; font-size: 14px; margin-bottom: 10px; color: var(--primary); display: flex; align-items: center; justify-content: space-between;">
-          <span><i class="fa-solid fa-key"></i> بيانات الترخيص والشيت المستقل</span>
+          <span><i class="fa-solid fa-key"></i> بيانات الترخيص والحساب</span>
           <span id="settings-license-tag" class="role-badge admin">نشط PRO</span>
         </div>
         <div class="form-group">
@@ -1042,14 +1042,14 @@
           <input type="email" id="set-owner-email" style="background:#f1f5f9;">
         </div>
         <div class="form-group">
-          <label>معرّف الشيت المستقل (Google Sheet ID)</label>
-          <input type="text" id="set-sheet-id" style="background:#f1f5f9;" placeholder="الصق معرّف الشيت الخاص بك هنا">
+          <label>معرّف الحساب (ID)</label>
+          <input type="text" id="set-sheet-id" style="background:#f1f5f9;" placeholder="أدخل المعرّف الخاص بك هنا">
         </div>
         <button class="btn btn-primary" style="padding: 9px; margin-bottom: 8px; font-size: 13px;" onclick="saveSheetIdManually()">
-          <i class="fa-solid fa-floppy-disk"></i> حفظ معرّف الشيت يدوياً
+          <i class="fa-solid fa-floppy-disk"></i> حفظ يدوياً
         </button>
         <button class="btn btn-outline" style="border-style: solid; padding: 9px;" onclick="openOnboardingModal(true)">
-          <i class="fa-solid fa-arrows-rotate"></i> ربط حساب Gmail آخر (شيت جديد)
+          <i class="fa-solid fa-arrows-rotate"></i> ربط حساب Gmail آخر
         </button>
       </div>
 
@@ -1080,13 +1080,13 @@
           <i class="fa-solid fa-cloud-arrow-up"></i> النسخ الاحتياطي والمزامنة والاسترجاع
         </div>
         <button class="btn btn-primary" style="margin-bottom: 8px; font-size: 13px;" onclick="triggerCloudSync()">
-          <i class="fa-solid fa-cloud-arrow-down"></i> مزامنة وسحب كافة الحركات من Google Sheet
+          <i class="fa-solid fa-cloud-arrow-down"></i> مزامنة وسحب كافة الحركات
         </button>
         <button class="btn btn-secondary" style="margin-bottom: 8px; font-size: 13px;" onclick="exportLocalBackup()">
-          <i class="fa-solid fa-shield-halved"></i> إنشاء نسخة احتياطية سحابية على Google Drive
+          <i class="fa-solid fa-shield-halved"></i> إنشاء نسخة احتياطية سحابية
         </button>
         <button class="btn btn-outline" style="border-style: solid; font-size: 13px;" onclick="openRestoreBackupsModal()">
-          <i class="fa-solid fa-clock-rotate-left"></i> استرجاع نسخة احتياطية سابقة من Google Drive
+          <i class="fa-solid fa-clock-rotate-left"></i> استرجاع نسخة احتياطية سابقة
         </button>
       </div>
 
@@ -1529,7 +1529,7 @@
     </div>
     <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 4px;">إعدادات مساحة العمل</h3>
     <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 18px;">
-      أدخل بريداً وكوداً آخرين لفتح واستنساخ شيت جديد مستقل.
+      أدخل بريداً وكوداً آخرين لفتح مساحة عمل جديدة مستقلة.
     </p>
 
     <div class="form-group" style="text-align: right;">
@@ -1609,13 +1609,13 @@
 <div class="modal-overlay" id="modal-restore-backups">
   <div class="modal-panel">
     <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px;">
-      <h3 style="font-size: 16px; color: var(--primary);"><i class="fa-solid fa-clock-rotate-left"></i> استرجاع نسخة احتياطية من Drive</h3>
+      <h3 style="font-size: 16px; color: var(--primary);"><i class="fa-solid fa-clock-rotate-left"></i> استرجاع نسخة احتياطية سابقة</h3>
       <button style="border:none; background:none; font-size:24px; cursor:pointer; color:#64748b;" onclick="closeRestoreBackupsModal()">×</button>
     </div>
     <div id="backups-list-container">
       <div style="text-align: center; padding: 20px; color: #64748b;">
         <i class="fa-solid fa-spinner fa-spin" style="font-size: 24px; margin-bottom: 8px;"></i>
-        <div>جاري البحث عن النسخ الاحتياطية في Google Drive...</div>
+        <div>جاري البحث عن النسخ الاحتياطية السحابية...</div>
       </div>
     </div>
   </div>
@@ -1722,7 +1722,7 @@
 </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbziUp7MbuqLnhoqUeiUzR93by-ZZBnntfD6-kdP4vG9Rk_zbtz6IEPA-w1J8d7Ze4C7/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyRpVdBgk1abILGZbVnk_HesiUUI_M1j0POOLJbWf8TycF_ZjoUzKdZizhuZ0F92lEy/exec";
 
   function showToast(message, isError = false) {
     let toast = document.getElementById("appToast");
@@ -2108,14 +2108,14 @@
   function saveSheetIdManually() {
     const sht = document.getElementById('set-sheet-id').value.trim();
     const own = document.getElementById('set-owner-email').value.trim();
-    if (!sht) return showToast('يرجى لصق معرّف الشيت أولاً', true);
+    if (!sht) return showToast('يرجى إدخال المعرّف أولاً', true);
 
     localStorage.setItem('user_sheet_id', sht);
     if (own) localStorage.setItem('user_owner_email', own);
     currentLicense.sheetId = sht;
     currentLicense.email = own;
 
-    showToast('تم حفظ معرّف الشيت بنجاح ✅');
+    showToast('تم الحفظ بنجاح ✅');
     triggerCloudSync();
   }
 
@@ -3126,7 +3126,7 @@
     } finally {
       if (btn) {
         btn.disabled = false;
-        btn.innerHTML = '🌐 فتح الطباعة عبر Chrome (للهاتف)';
+        btn.innerHTML = '📱 الطباعة من خلال الهاتف';
       }
     }
 
@@ -3268,7 +3268,7 @@
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button onclick="executeSystemPrintSpooler()" style="background:#2563eb; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:800; font-size:12px; cursor:pointer; font-family:'Cairo';">🖨️ طباعة مباشرة (A4)</button>
-          <button id="btn-cloud-pdf" onclick="openInExternalChromeForPrint()" style="background:#dc2626; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:800; font-size:12px; cursor:pointer; font-family:'Cairo';">🌐 فتح الطباعة عبر Chrome (للهاتف)</button>
+          <button id="btn-cloud-pdf" onclick="openInExternalChromeForPrint()" style="background:#dc2626; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:800; font-size:12px; cursor:pointer; font-family:'Cairo';">📱 الطباعة من خلال الهاتف</button>
           <button onclick="convertA4SheetToImage()" style="background:#10b981; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:700; font-size:12px; cursor:pointer; font-family:'Cairo';">🖼️ عرض كصورة</button>
           <button onclick="document.getElementById('smart-a4-sheet').remove()" style="background:#475569; color:#fff; border:none; padding:8px 14px; border-radius:8px; font-weight:700; font-size:12px; cursor:pointer; font-family:'Cairo';">✖ إغلاق</button>
         </div>
@@ -3529,7 +3529,7 @@ function openAddMemberModal() {
     if (!key) return showToast('يرجى إدخال كود التفعيل أولاً', true);
 
     btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري ربط واستنساخ الشيت الجديد...';
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري ربط وتجهيز مساحة العمل الجديدة...';
 
     try {
       const response = await fetch(SCRIPT_URL, {
@@ -3561,7 +3561,7 @@ function openAddMemberModal() {
         if (res.status === "license_expired" || currentLicense.isExpired) {
           showLicenseLockScreen(res.message || currentLicense.expireReason);
         } else {
-          showToast('تم تجهيز وربط مساحة العمل المستقلة الجديدة بنجاح 🎉');
+          showToast('تم تجهيز وربط مساحة العمل الجديدة بنجاح 🎉');
         }
         triggerCloudSync();
       } else {
@@ -3875,7 +3875,7 @@ function openAddMemberModal() {
     const sheetId = localStorage.getItem('user_sheet_id');
     const email = localStorage.getItem('user_owner_email') || '';
     if (!sheetId) {
-      return showToast('يرجى ربط معرّف الشيت السحابي أولاً لإتمام الأرشفة والإقفال.', true);
+      return showToast('يرجى ربط الحساب أولاً لإتمام الأرشفة والإقفال.', true);
     }
 
     if (!confirm(`تأكيد نهائي:
@@ -3925,7 +3925,7 @@ function openAddMemberModal() {
 
   async function triggerCloudSync() {
     const sheetId = localStorage.getItem('user_sheet_id');
-    if (!sheetId) return showToast('يرجى إدخال معرّف الشيت في تبويب الإعدادات أولاً', true);
+    if (!sheetId) return showToast('يرجى ربط الحساب في تبويب الإعدادات أولاً', true);
 
     showToast('جاري مزامنة وسحب الحركات والمخزون من Google Sheet...');
     try {
@@ -3983,7 +3983,7 @@ function openAddMemberModal() {
 
     if (!sheetId || !email) return showToast('يرجى تحديد الشيت والبريد في الإعدادات أولاً', true);
 
-    showToast('جارٍ أرشفة النسخة الاحتياطية على Google Drive... ⏳');
+    showToast('جارٍ أرشفة النسخة الاحتياطية السحابية... ⏳');
     try {
       const response = await fetch(SCRIPT_URL, {
         method: "POST",
@@ -4008,7 +4008,7 @@ function openAddMemberModal() {
     const modal = document.getElementById('modal-restore-backups');
     const container = document.getElementById('backups-list-container');
     if (modal) modal.classList.add('open');
-    if (container) container.innerHTML = `<div style="text-align:center; padding:20px; color:#64748b;"><i class="fa-solid fa-spinner fa-spin"></i> جاري البحث عن النسخ الاحتياطية في Google Drive...</div>`;
+    if (container) container.innerHTML = `<div style="text-align:center; padding:20px; color:#64748b;"><i class="fa-solid fa-spinner fa-spin"></i> جاري البحث عن النسخ الاحتياطية السحابية...</div>`;
 
     try {
       const res = await fetch(SCRIPT_URL, {

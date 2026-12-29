@@ -717,6 +717,24 @@
           <i class="fa-solid fa-clock-rotate-left"></i> استرجاع نسخة احتياطية سابقة من Google Drive
         </button>
       </div>
+
+      <div class="settings-card" style="border-color:#fecaca; background:#fffafa;">
+        <div style="font-weight: 700; font-size: 14px; margin-bottom: 8px; color: var(--danger); display: flex; align-items: center; justify-content:space-between;">
+          <span><i class="fa-solid fa-triangle-exclamation"></i> تصفير الحسابات والبدء من جديد</span>
+          <span class="role-badge" style="background:#fee2e2; color:#b91c1c;">برقم سري</span>
+        </div>
+        <p style="font-size:11px; color:var(--text-muted); margin-bottom:10px;">
+          يمسح جميع القيود والفواتير والأصناف لبدء دفتر جديد من الصفر (مثلاً بعد انتهاء التجربة). الرقم السري الافتراضي هو <strong>0000</strong>.
+        </p>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <button class="btn btn-danger" style="padding:10px; font-size:12px;" onclick="openResetAccountsModal()">
+            <i class="fa-solid fa-trash-can-arrow-up"></i> تصفير الحسابات
+          </button>
+          <button class="btn btn-outline" style="border-style:solid; border-color:#ef4444; color:#b91c1c; margin-bottom:0; padding:10px; font-size:12px;" onclick="openChangeResetPinModal()">
+            <i class="fa-solid fa-key"></i> تغيير الرقم السري
+          </button>
+        </div>
+      </div>
     </div>
 
   </main>
@@ -1185,6 +1203,55 @@
   </div>
 </div>
 
+<!-- Modal: تصفير الحسابات برقم سري -->
+<div class="modal-overlay" id="modal-reset-accounts" style="align-items:center; padding:20px; background:rgba(15,23,42,0.92);">
+  <div class="modal-panel" style="border-radius:24px; max-width:420px; text-align:right;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
+      <h3 style="font-size:16px; color:var(--danger);"><i class="fa-solid fa-triangle-exclamation"></i> تأكيد تصفير الحسابات</h3>
+      <button style="border:none; background:none; font-size:24px; cursor:pointer; color:#64748b;" onclick="closeResetAccountsModal()">×</button>
+    </div>
+    <div style="background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:10px 12px; border-radius:10px; font-size:12px; font-weight:700; line-height:1.6; margin-bottom:14px;">
+      سيتم مسح جميع القيود، الفواتير، حركات المخزن، والأصول الثابتة وإعادة دليل الحسابات للوضع الافتراضي.
+    </div>
+    <div class="form-group">
+      <label style="font-size:12px;">أدخل الرقم السري للتصفير (الافتراضي: 0000)</label>
+      <input type="password" id="reset-pin-input" placeholder="••••" inputmode="numeric" maxlength="10" style="text-align:center; font-size:18px; letter-spacing:4px; font-weight:800;">
+    </div>
+    <label style="display:flex; align-items:center; gap:8px; font-size:12px; margin-bottom:14px; cursor:pointer;">
+      <input type="checkbox" id="reset-auto-backup" checked style="width:auto;">
+      <span>أخذ نسخة احتياطية سحابية تلقائياً قبل التصفير (موصى به)</span>
+    </label>
+    <button class="btn btn-danger" id="btn-confirm-reset" onclick="confirmResetAccountsAction()">
+      <i class="fa-solid fa-rotate-left"></i> تأكيد وتصفير كافة الحسابات الآن
+    </button>
+  </div>
+</div>
+
+<!-- Modal: تغيير الرقم السري للتصفير -->
+<div class="modal-overlay" id="modal-change-reset-pin" style="align-items:center; padding:20px; background:rgba(15,23,42,0.92);">
+  <div class="modal-panel" style="border-radius:24px; max-width:420px; text-align:right;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
+      <h3 style="font-size:16px; color:var(--primary);"><i class="fa-solid fa-key"></i> تغيير الرقم السري للتصفير</h3>
+      <button style="border:none; background:none; font-size:24px; cursor:pointer; color:#64748b;" onclick="closeChangeResetPinModal()">×</button>
+    </div>
+    <div class="form-group">
+      <label style="font-size:12px;">الرقم السري الحالي (الافتراضي: 0000)</label>
+      <input type="password" id="current-reset-pin-input" placeholder="••••" inputmode="numeric" maxlength="10" style="text-align:center; font-size:16px; letter-spacing:3px;">
+    </div>
+    <div class="form-group">
+      <label style="font-size:12px;">الرقم السري الجديد (4 أرقام على الأقل)</label>
+      <input type="password" id="new-reset-pin-input" placeholder="••••" inputmode="numeric" maxlength="10" style="text-align:center; font-size:16px; letter-spacing:3px;">
+    </div>
+    <div class="form-group">
+      <label style="font-size:12px;">تأكيد الرقم السري الجديد</label>
+      <input type="password" id="confirm-new-reset-pin-input" placeholder="••••" inputmode="numeric" maxlength="10" style="text-align:center; font-size:16px; letter-spacing:3px;">
+    </div>
+    <button class="btn btn-primary" onclick="saveNewResetPinAction()">
+      <i class="fa-solid fa-floppy-disk"></i> حفظ الرقم السري الجديد
+    </button>
+  </div>
+</div>
+
 <!-- شاشة انتظار الذكاء الاصطناعي -->
 <div id="ocr-loading-overlay">
   <i class="fa-solid fa-brain fa-fade" style="font-size: 45px; margin-bottom: 16px; color: #38bdf8;"></i>
@@ -1193,7 +1260,7 @@
 </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx5yWKKzvOAOodwuzeZRAf6Bnj0s86oS2-rEk3Bhtu4RcB1rX90nQTje9VkEvzgcLNm/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxmv6cJW1zCkncQOoDn_G7dqsQojWGFWXOFYCUO1Gkzv4xyMNvPrOvCAyiQhLewxyZY/exec";
 
   function showToast(message, isError = false) {
     let toast = document.getElementById("appToast");
@@ -3184,6 +3251,123 @@ function openAddMemberModal() {
       );
     }
     showToast(`تمت إضافة ${name} برقم ${code} وحفظه سحابياً بنجاح ✅`);
+  }
+
+  function getResetPin() {
+    return localStorage.getItem('smart_reset_pin') || '0000';
+  }
+
+  function openResetAccountsModal() {
+    const inp = document.getElementById('reset-pin-input');
+    if (inp) inp.value = '';
+    const cb = document.getElementById('reset-auto-backup');
+    if (cb) cb.checked = true;
+    const m = document.getElementById('modal-reset-accounts');
+    if (m) m.classList.add('open');
+  }
+
+  function closeResetAccountsModal() {
+    const m = document.getElementById('modal-reset-accounts');
+    if (m) m.classList.remove('open');
+  }
+
+  async function confirmResetAccountsAction() {
+    const enteredPin = (document.getElementById('reset-pin-input').value || '').trim();
+    const actualPin = getResetPin();
+    const autoBackup = document.getElementById('reset-auto-backup') ? document.getElementById('reset-auto-backup').checked : true;
+    const btn = document.getElementById('btn-confirm-reset');
+
+    if (enteredPin !== actualPin) {
+      return showToast('⛔ الرقم السري غير صحيح! لا يمكن التصفير.', true);
+    }
+
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري تصفير الحسابات...';
+    }
+
+    try {
+      const sheetId = localStorage.getItem('user_sheet_id');
+      const email = localStorage.getItem('user_owner_email') || '';
+
+      if (sheetId) {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "RESET_ALL_DATA",
+            spreadsheetId: sheetId,
+            email: email,
+            createBackup: autoBackup
+          })
+        });
+        const data = await res.json();
+        if (data.status === "error") {
+          throw new Error(data.message || "تعذر التصفير في السيرفر");
+        }
+      }
+
+      ledgerEntries = [];
+      smartInvoices = [];
+      inventoryItems = [];
+      fixedAssetsList = [];
+      chartOfAccounts = [...defaultAccounts];
+
+      localStorage.removeItem('smart_entries');
+      localStorage.removeItem('smart_invoices');
+      localStorage.removeItem('smart_inventory_items');
+      localStorage.removeItem('smart_fixed_assets');
+      localStorage.setItem('smart_accounts', JSON.stringify(chartOfAccounts));
+      localStorage.removeItem('smart_selected_statement_acc');
+
+      persistData();
+      populateAccountSelects();
+      populateItemSelectors();
+      loadStatementData();
+      calculateFinancialReports();
+      closeResetAccountsModal();
+      showToast('✅ تم تصفير جميع الحسابات والبدء من الصفر بنجاح!');
+    } catch (err) {
+      showToast('خطأ أثناء التصفير: ' + err.message, true);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-rotate-left"></i> تأكيد وتصفير كافة الحسابات الآن';
+      }
+    }
+  }
+
+  function openChangeResetPinModal() {
+    const c = document.getElementById('current-reset-pin-input'); if (c) c.value = '';
+    const n = document.getElementById('new-reset-pin-input'); if (n) n.value = '';
+    const cf = document.getElementById('confirm-new-reset-pin-input'); if (cf) cf.value = '';
+    const m = document.getElementById('modal-change-reset-pin');
+    if (m) m.classList.add('open');
+  }
+
+  function closeChangeResetPinModal() {
+    const m = document.getElementById('modal-change-reset-pin');
+    if (m) m.classList.remove('open');
+  }
+
+  function saveNewResetPinAction() {
+    const curPin = (document.getElementById('current-reset-pin-input').value || '').trim();
+    const newPin = (document.getElementById('new-reset-pin-input').value || '').trim();
+    const confPin = (document.getElementById('confirm-new-reset-pin-input').value || '').trim();
+
+    if (curPin !== getResetPin()) {
+      return showToast('⛔ الرقم السري الحالي غير صحيح!', true);
+    }
+    if (newPin.length < 4 || !/^\d+$/.test(newPin)) {
+      return showToast('يرجى إدخال رقم سري جديد مكوّن من 4 أرقام على الأقل', true);
+    }
+    if (newPin !== confPin) {
+      return showToast('الرقم السري الجديد وتأكيده غير متطابقين', true);
+    }
+
+    localStorage.setItem('smart_reset_pin', newPin);
+    closeChangeResetPinModal();
+    showToast('✅ تم تغيير الرقم السري للتصفير بنجاح!');
   }
 
   async function triggerCloudSync() {

@@ -718,6 +718,19 @@
         </button>
       </div>
 
+      <div class="settings-card" style="border-color:#fde68a; background:#fffbeb;">
+        <div style="font-weight: 700; font-size: 14px; margin-bottom: 8px; color: #b45309; display: flex; align-items: center; justify-content:space-between;">
+          <span><i class="fa-solid fa-calendar-check"></i> إقفال السنة المالية وفتح سنة جديدة</span>
+          <span class="role-badge admin" style="background:#fef3c7; color:#b45309;">2026 ← 2027</span>
+        </div>
+        <p style="font-size:11px; color:#78350f; margin-bottom:10px; line-height:1.5;">
+          اختر إما <strong>الاستمرار</strong> على نفس الدفتر دون أي تغيير، أو <strong>إقفال سنة 2026</strong> (مع أرشفة نسخة مرجعية كاملة تلقائياً وتدوير الأرصدة والمخزون والأرباح المبقاة لقيد افتتاحي متوازن في 2027).
+        </p>
+        <button class="btn btn-warning" style="padding:11px; font-size:13px;" onclick="openCloseFiscalYearModal()">
+          <i class="fa-solid fa-book-bookmark"></i> خيارات إقفال السنة المالية (2026 / 2027)
+        </button>
+      </div>
+
       <div class="settings-card" style="border-color:#fecaca; background:#fffafa;">
         <div style="font-weight: 700; font-size: 14px; margin-bottom: 8px; color: var(--danger); display: flex; align-items: center; justify-content:space-between;">
           <span><i class="fa-solid fa-triangle-exclamation"></i> تصفير الحسابات والبدء من جديد</span>
@@ -1252,6 +1265,50 @@
   </div>
 </div>
 
+<!-- Modal: إقفال السنة المالية وفتح سنة جديدة أو الاستمرار -->
+<div class="modal-overlay" id="modal-close-fiscal-year" style="align-items:center; padding:20px; background:rgba(15,23,42,0.92);">
+  <div class="modal-panel" style="border-radius:24px; max-width:440px; text-align:right;">
+    <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:14px;">
+      <h3 style="font-size:16px; color:#b45309;"><i class="fa-solid fa-calendar-check"></i> إقفال السنة المالية وفتح سنة جديدة</h3>
+      <button style="border:none; background:none; font-size:24px; cursor:pointer; color:#64748b;" onclick="closeCloseFiscalYearModal()">×</button>
+    </div>
+
+    <div style="background:#fffbeb; border:1px solid #fde68a; color:#92400e; padding:11px 12px; border-radius:12px; font-size:12px; line-height:1.6; margin-bottom:14px;">
+      <i class="fa-solid fa-circle-info"></i> <strong>تذكير مدقق الحسابات:</strong> تأكد من ترحيل إهلاك الأصول الثابتة وجرد المخزون لنهاية السنة قبل الإقفال. عند الإقفال سيقوم النظام تلقائياً بـ:
+      <ul style="margin:6px 18px 0 0; font-size:11px;">
+        <li>حفظ نسخة <strong>أرشيف كاملة</strong> لسنة الإقفال على Google Drive.</li>
+        <li>تصفير الإيرادات والمصروفات وترحيل الصافي لحساب <strong>الأرباح المبقاة (3102)</strong>.</li>
+        <li>تدوير كميات المخزون (WAC) وتوليد <strong>قيد افتتاحي واحد متوازن</strong> للسنة الجديدة.</li>
+      </ul>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+      <div class="form-group" style="margin-bottom:0;">
+        <label style="font-size:11px;">السنة المراد إقفالها</label>
+        <input type="number" id="fy-closing-year" value="2026" min="2020" max="2099" style="text-align:center; font-weight:700;" oninput="syncNewFiscalYearInput()">
+      </div>
+      <div class="form-group" style="margin-bottom:0;">
+        <label style="font-size:11px;">السنة الجديدة الافتتاحية</label>
+        <input type="number" id="fy-new-year" value="2027" min="2021" max="2100" style="text-align:center; font-weight:700; background:#f1f5f9;" readonly>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label style="font-size:12px;">الرقم السري للتأكيد (الافتراضي: 0000)</label>
+      <input type="password" id="fy-pin-input" placeholder="••••" inputmode="numeric" maxlength="10" style="text-align:center; font-size:18px; letter-spacing:4px; font-weight:800;">
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:8px;">
+      <button class="btn btn-warning" id="btn-confirm-close-fy" onclick="confirmCloseFiscalYearAction()" style="padding:13px; font-size:13px;">
+        <i class="fa-solid fa-lock"></i> إقفال سنة 2026 وفتح دفاتر 2027 الآن
+      </button>
+      <button class="btn btn-secondary" onclick="continueSameLedgerAction()" style="padding:11px; font-size:13px;">
+        <i class="fa-solid fa-arrow-right"></i> الاستمرار على نفس الدفتر دون إقفال
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- شاشة انتظار الذكاء الاصطناعي -->
 <div id="ocr-loading-overlay">
   <i class="fa-solid fa-brain fa-fade" style="font-size: 45px; margin-bottom: 16px; color: #38bdf8;"></i>
@@ -1260,7 +1317,7 @@
 </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxmv6cJW1zCkncQOoDn_G7dqsQojWGFWXOFYCUO1Gkzv4xyMNvPrOvCAyiQhLewxyZY/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbziUp7MbuqLnhoqUeiUzR93by-ZZBnntfD6-kdP4vG9Rk_zbtz6IEPA-w1J8d7Ze4C7/exec";
 
   function showToast(message, isError = false) {
     let toast = document.getElementById("appToast");
@@ -3368,6 +3425,97 @@ function openAddMemberModal() {
     localStorage.setItem('smart_reset_pin', newPin);
     closeChangeResetPinModal();
     showToast('✅ تم تغيير الرقم السري للتصفير بنجاح!');
+  }
+
+  function openCloseFiscalYearModal() {
+    const pinEl = document.getElementById('fy-pin-input');
+    if (pinEl) pinEl.value = '';
+    syncNewFiscalYearInput();
+    const m = document.getElementById('modal-close-fiscal-year');
+    if (m) m.classList.add('open');
+  }
+
+  function closeCloseFiscalYearModal() {
+    const m = document.getElementById('modal-close-fiscal-year');
+    if (m) m.classList.remove('open');
+  }
+
+  function syncNewFiscalYearInput() {
+    const cEl = document.getElementById('fy-closing-year');
+    const nEl = document.getElementById('fy-new-year');
+    const btn = document.getElementById('btn-confirm-close-fy');
+    const cYear = parseInt((cEl && cEl.value) ? cEl.value : '2026', 10) || 2026;
+    const nYear = cYear + 1;
+    if (nEl) nEl.value = nYear;
+    if (btn && !btn.disabled) {
+      btn.innerHTML = `<i class="fa-solid fa-lock"></i> إقفال سنة ${cYear} وفتح دفاتر ${nYear} الآن`;
+    }
+  }
+
+  function continueSameLedgerAction() {
+    closeCloseFiscalYearModal();
+    showToast('تم اختيار الاستمرار على نفس الدفتر دون أي تغيير ✅');
+  }
+
+  async function confirmCloseFiscalYearAction() {
+    const enteredPin = (document.getElementById('fy-pin-input').value || '').trim();
+    const closingYear = String(parseInt(document.getElementById('fy-closing-year').value || '2026', 10));
+    const newYear = String(Number(closingYear) + 1);
+    const btn = document.getElementById('btn-confirm-close-fy');
+
+    if (enteredPin !== getResetPin()) {
+      return showToast('⛔ الرقم السري غير صحيح! لا يمكن إقفال السنة المالية.', true);
+    }
+
+    const sheetId = localStorage.getItem('user_sheet_id');
+    const email = localStorage.getItem('user_owner_email') || '';
+    if (!sheetId) {
+      return showToast('يرجى ربط معرّف الشيت السحابي أولاً لإتمام الأرشفة والإقفال.', true);
+    }
+
+    if (!confirm(`تأكيد نهائي:
+سيتم أرشفة سنة ${closingYear} كنسخة محفوظة على Google Drive، وتصفير الإيرادات والمصروفات، وفتح دفاتر سنة ${newYear} بقيد افتتاحي متوازن.
+
+هل تريد المتابعة؟`)) {
+      return;
+    }
+
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> جاري الأرشفة وتدوير الأرصدة...';
+    }
+
+    try {
+      const response = await fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          action: "CLOSE_FISCAL_YEAR",
+          spreadsheetId: sheetId,
+          email: email,
+          closingYear: closingYear,
+          newYear: newYear
+        })
+      });
+      const res = await response.json();
+      if (res.status !== "success") {
+        throw new Error(res.message || "تعذر إقفال السنة المالية");
+      }
+
+      // تحديث البيانات المحلية بسحب القيد الافتتاحي الجديد والمخزون المدور من الشيت مباشرة
+      smartInvoices = [];
+      localStorage.removeItem('smart_invoices');
+      await triggerCloudSync();
+      closeCloseFiscalYearModal();
+      showToast(`🎉 تم إقفال سنة ${closingYear} وفتح دفاتر سنة ${newYear} بنجاح!`);
+    } catch (err) {
+      showToast('خطأ أثناء إقفال السنة المالية: ' + err.message, true);
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-lock"></i> إقفال سنة ${closingYear} وفتح دفاتر ${newYear} الآن`;
+      }
+    }
   }
 
   async function triggerCloudSync() {

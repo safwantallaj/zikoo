@@ -271,6 +271,58 @@
       pointer-events: none;
     }
 
+    /* ================= المرحلة 3: الرسوم البيانية التفاعلية ================= */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .chart-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .chart-card-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chart-card-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      height: 195px;
+      width: 100%;
+    }
+    body.dark-mode .chart-card {
+      background: #1e293b;
+      border-color: #334155;
+    }
+    @media (min-width: 900px) {
+      .charts-grid {
+        grid-template-columns: 1.4fr 1fr;
+        gap: 18px;
+      }
+      .chart-canvas-wrap {
+        height: 230px;
+      }
+    }
+
     /* ================= تصميم سطح المكتب العريض (Desktop Sidebar) ================= */
     @media (min-width: 900px) {
       .app-container {
@@ -347,6 +399,7 @@
 
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
 
@@ -404,6 +457,28 @@
       <div class="stat-card" style="margin-bottom: 14px; display:flex; justify-content:space-between; align-items:center;">
         <div class="stat-label" style="margin-bottom:0;"><i class="fa-solid fa-boxes-stacked" style="color:var(--success);"></i> إجمالي قيمة المخزون الحالي (WAC):</div>
         <div class="stat-val" style="color:var(--success);"><span id="dash-inventory-val">0.00</span> <span class="curr-symbol" style="font-size:12px;">ر.س</span></div>
+      </div>
+
+      <!-- المرحلة 3: الرسوم البيانية التفاعلية -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div class="chart-card-title"><i class="fa-solid fa-chart-column" style="color:var(--primary);"></i> الإيرادات مقابل المصروفات</div>
+            <div class="chart-card-subtitle">تحليل شهري حي</div>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart-rev-exp"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div class="chart-card-title"><i class="fa-solid fa-chart-area" style="color:var(--success);"></i> اتجاه السيولة النقدية</div>
+            <div class="chart-card-subtitle">آخر الحركات</div>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart-cash-trend"></canvas>
+          </div>
+        </div>
       </div>
 
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
@@ -5069,7 +5144,141 @@ function openAddMemberModal() {
     }
   }
 
+
+  // ================= المرحلة 3: محرك الرسوم البيانية التفاعلية (Chart.js) =================
+  let _revExpChartInstance = null;
+  let _cashTrendChartInstance = null;
+
+  function renderDashboardCharts() {
+    if (typeof Chart === 'undefined') return;
+    const revExpCanvas = document.getElementById('chart-rev-exp');
+    const cashCanvas = document.getElementById('chart-cash-trend');
+    if (!revExpCanvas || !cashCanvas) return;
+
+    const isDark = document.body.classList.contains('dark-mode');
+    const textColor = isDark ? '#cbd5e1' : '#475569';
+    const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)';
+
+    // تجميع الإيرادات (4xxx) والمصروفات (5xxx) شهرياً
+    const monthlyMap = {};
+    const cashByDate = {};
+
+    (ledgerEntries || []).forEach(e => {
+      const code = String(e.accountCode || '').trim();
+      const d = Number(e.debit) || 0;
+      const c = Number(e.credit) || 0;
+      const dateStr = String(e.date || '').trim();
+      const monthKey = dateStr.length >= 7 ? dateStr.substring(0, 7) : 'أخرى';
+
+      if (!monthlyMap[monthKey]) monthlyMap[monthKey] = { rev: 0, exp: 0 };
+      if (code.startsWith('4')) monthlyMap[monthKey].rev += (c - d);
+      if (code.startsWith('5')) monthlyMap[monthKey].exp += (d - c);
+
+      if (code.startsWith('111') && dateStr) {
+        cashByDate[dateStr] = (cashByDate[dateStr] || 0) + (d - c);
+      }
+    });
+
+    const sortedMonths = Object.keys(monthlyMap).sort().slice(-6);
+    const revLabels = sortedMonths.length ? sortedMonths : ['لا توجد بيانات'];
+    const revData = sortedMonths.length ? sortedMonths.map(m => Math.max(0, Number(monthlyMap[m].rev.toFixed(2)))) : [0];
+    const expData = sortedMonths.length ? sortedMonths.map(m => Math.max(0, Number(monthlyMap[m].exp.toFixed(2)))) : [0];
+
+    if (_revExpChartInstance) _revExpChartInstance.destroy();
+    _revExpChartInstance = new Chart(revExpCanvas.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: revLabels,
+        datasets: [
+          {
+            label: 'الإيرادات',
+            data: revData,
+            backgroundColor: 'rgba(16, 185, 129, 0.85)',
+            borderRadius: 6,
+            maxBarThickness: 28
+          },
+          {
+            label: 'المصروفات',
+            data: expData,
+            backgroundColor: 'rgba(239, 68, 68, 0.82)',
+            borderRadius: 6,
+            maxBarThickness: 28
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: textColor, font: { family: 'Cairo', size: 11, weight: 'bold' } } }
+        },
+        scales: {
+          x: { ticks: { color: textColor, font: { family: 'Cairo', size: 10 } }, grid: { display: false } },
+          y: { ticks: { color: textColor, font: { family: 'Cairo', size: 10 } }, grid: { color: gridColor } }
+        }
+      }
+    });
+
+    // حساب الرصيد التراكمي للسيولة عبر التواريخ
+    const sortedDates = Object.keys(cashByDate).sort().slice(-10);
+    let runningCash = 0;
+    const cashLabels = [];
+    const cashData = [];
+    sortedDates.forEach(dt => {
+      runningCash += cashByDate[dt];
+      cashLabels.push(dt.length >= 10 ? dt.substring(5) : dt);
+      cashData.push(Number(runningCash.toFixed(2)));
+    });
+
+    if (_cashTrendChartInstance) _cashTrendChartInstance.destroy();
+    _cashTrendChartInstance = new Chart(cashCanvas.getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: cashLabels.length ? cashLabels : ['بداية'],
+        datasets: [
+          {
+            label: 'السيولة',
+            data: cashData.length ? cashData : [0],
+            borderColor: '#2563eb',
+            backgroundColor: isDark ? 'rgba(37, 99, 235, 0.2)' : 'rgba(37, 99, 235, 0.1)',
+            fill: true,
+            tension: 0.35,
+            pointRadius: 3,
+            pointBackgroundColor: '#2563eb',
+            borderWidth: 2.5
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          x: { ticks: { color: textColor, font: { family: 'Cairo', size: 10 } }, grid: { display: false } },
+          y: { ticks: { color: textColor, font: { family: 'Cairo', size: 10 } }, grid: { color: gridColor } }
+        }
+      }
+    });
+  }
+
+  // ربط تحديث الرسوم تلقائياً عند تغيير الوضع الداكن/الفاتح أو تحديث لوحة التحكم
+  const _origToggleDarkMode = toggleDarkMode;
+  toggleDarkMode = function() {
+    _origToggleDarkMode();
+    setTimeout(renderDashboardCharts, 60);
+  };
+
+  const _origUpdateDashboardStats = updateDashboardStats;
+  updateDashboardStats = function() {
+    _origUpdateDashboardStats();
+    setTimeout(renderDashboardCharts, 40);
+  };
+
+
   applySavedTheme();
+  setTimeout(renderDashboardCharts, 180);
 
 </script>
 

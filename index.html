@@ -178,8 +178,371 @@
         margin: 0 !important;
       }
     }
+  
+    /* =====================================================================
+       Smart Ledger Pro — Production UI (Theme + Desktop Sidebar)
+       ===================================================================== */
+    :root {
+      --bg-surface: #ffffff;
+      --bg-subtle: #f1f5f9;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    body.dark-mode {
+      --bg: #0b1120;
+      --card: #111827;
+      --bg-surface: #1e293b;
+      --bg-subtle: #1e293b;
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --primary-light: rgba(37, 99, 235, 0.18);
+      --success-light: rgba(16, 185, 129, 0.16);
+      --danger-light: rgba(239, 68, 68, 0.16);
+      --warning-light: rgba(245, 158, 11, 0.16);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    /* تنسيق الأرقام المحاسبية لتصطف الأعمدة والكسور بدقة */
+    .hero-value, .stat-val, .statement-table td, .balance-box, .summary-row strong, .kpi-value-display {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* تحسين البطاقات والمدخلات في الوضع الداكن */
+    body.dark-mode header { background: rgba(17, 24, 39, 0.92); }
+    body.dark-mode nav { background: #111827; border-top-color: #334155; }
+    body.dark-mode input, body.dark-mode select, body.dark-mode textarea {
+      background: #0f172a; color: #f8fafc; border-color: #334155;
+    }
+    body.dark-mode .invoice-card, body.dark-mode .settings-card, body.dark-mode .report-card,
+    body.dark-mode .modal-panel, body.dark-mode .digital-invoice, body.dark-mode .kpi-explanation-box,
+    body.dark-mode .currency-btn {
+      background: #1e293b; border-color: #334155; color: #f1f5f9;
+    }
+    body.dark-mode .balance-box, body.dark-mode .statement-table th, body.dark-mode .digital-inv-table th {
+      background: #0f172a; color: #cbd5e1; border-color: #334155;
+    }
+    body.dark-mode .entry-row, body.dark-mode .inv-item-row, body.dark-mode .stat-card,
+    body.dark-mode .asset-item-card, body.dark-mode .team-member-item, body.dark-mode .backup-item-card {
+      background: #0f172a; border-color: #334155;
+    }
+    body.dark-mode .statement-table td, body.dark-mode .digital-inv-table td {
+      border-bottom-color: #334155;
+    }
+    body.dark-mode .currency-badge {
+      background: rgba(37, 99, 235, 0.22); border-color: #2563eb; color: #93c5fd;
+    }
+    body.dark-mode #license-banner { filter: brightness(0.95); }
+
+    .theme-toggle-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 14px;
+      transition: transform 0.15s, background 0.2s;
+    }
+    .theme-toggle-btn:active { transform: scale(0.92); }
+
+    .stat-card, .invoice-card, .settings-card, .report-card {
+      box-shadow: var(--shadow-sm);
+    }
+    .hero-balance {
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-balance::after {
+      content: "";
+      position: absolute; top: -40px; left: -40px; width: 140px; height: 140px;
+      background: radial-gradient(circle, rgba(59,130,246,0.28) 0%, rgba(59,130,246,0) 70%);
+      pointer-events: none;
+    }
+
+    /* ================= المرحلة 3: الرسوم البيانية التفاعلية ================= */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .chart-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .chart-card-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .chart-card-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .chart-canvas-wrap {
+      position: relative;
+      height: 195px;
+      width: 100%;
+    }
+    body.dark-mode .chart-card {
+      background: #1e293b;
+      border-color: #334155;
+    }
+    @media (min-width: 900px) {
+      .charts-grid {
+        grid-template-columns: 1.4fr 1fr;
+        gap: 18px;
+      }
+      .chart-canvas-wrap {
+        height: 230px;
+      }
+    }
+
+    /* ================= المرحلة 4: شريط البحث الشامل + الزر العائم السريع (FAB) ================= */
+    .global-search-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+    .global-search-input-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .global-search-input-box i {
+      position: absolute;
+      right: 13px;
+      color: var(--text-muted);
+      font-size: 13px;
+      pointer-events: none;
+    }
+    .global-search-input {
+      width: 100%;
+      padding: 10px 36px 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .global-search-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+    .global-search-results {
+      display: none;
+      position: absolute;
+      top: calc(100% + 6px);
+      right: 0;
+      left: 0;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-md);
+      max-height: 290px;
+      overflow-y: auto;
+      z-index: 120;
+      padding: 6px;
+    }
+    .global-search-results.open {
+      display: block;
+    }
+    .gs-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.15s;
+      border-bottom: 1px solid var(--border);
+    }
+    .gs-item:last-child { border-bottom: none; }
+    .gs-item:hover { background: var(--bg-subtle); }
+    .gs-item-title { font-size: 12px; font-weight: 700; color: var(--text); }
+    .gs-item-sub { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+    .gs-item-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--primary-light);
+      color: var(--primary);
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+    body.dark-mode .global-search-input {
+      background: #0f172a; border-color: #334155; color: #f8fafc;
+    }
+    body.dark-mode .global-search-results {
+      background: #1e293b; border-color: #334155;
+    }
+    body.dark-mode .gs-item { border-bottom-color: #334155; }
+    body.dark-mode .gs-item:hover { background: #0f172a; }
+
+    /* الزر العائم السريع (FAB +) */
+    .fab-container {
+      position: fixed;
+      bottom: 82px;
+      left: 18px;
+      z-index: 90;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .fab-main-btn {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: none;
+      background: linear-gradient(135deg, var(--primary), #1d4ed8);
+      color: #fff;
+      font-size: 22px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.4);
+      transition: transform 0.2s ease, background 0.2s;
+    }
+    .fab-main-btn.open {
+      transform: rotate(45deg);
+      background: linear-gradient(135deg, #ef4444, #b91c1c);
+    }
+    .fab-menu {
+      display: none;
+      flex-direction: column;
+      gap: 7px;
+      align-items: flex-start;
+      margin-bottom: 4px;
+    }
+    .fab-menu.open {
+      display: flex;
+      animation: fadeIn 0.16s ease-out;
+    }
+    .fab-action-btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-md);
+      white-space: nowrap;
+      transition: transform 0.15s;
+    }
+    .fab-action-btn:active { transform: scale(0.95); }
+    body.dark-mode .fab-action-btn {
+      background: #1e293b; border-color: #334155; color: #f1f5f9;
+    }
+    @media (min-width: 900px) {
+      .fab-container {
+        bottom: 26px;
+        left: 28px;
+      }
+    }
+    @media print {
+      .fab-container, .global-search-wrap { display: none !important; }
+    }
+
+    /* ================= تصميم سطح المكتب العريض (Desktop Sidebar) ================= */
+    @media (min-width: 900px) {
+      .app-container {
+        max-width: 1240px;
+        width: 100%;
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 250px 1fr;
+        grid-template-rows: auto auto 1fr;
+        grid-template-areas:
+          "banner banner"
+          "nav header"
+          "nav main";
+        box-shadow: 0 0 50px rgba(15, 23, 42, 0.08);
+      }
+
+      #license-banner { grid-area: banner; padding: 8px 24px; }
+
+      header {
+        grid-area: header;
+        padding: 16px 28px;
+      }
+
+      main {
+        grid-area: main;
+        padding: 28px 32px 48px 32px;
+        max-width: 100%;
+      }
+
+      nav {
+        grid-area: nav;
+        position: sticky;
+        top: 0;
+        height: 100%;
+        max-width: 250px;
+        width: 250px;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: stretch;
+        padding: 24px 14px;
+        gap: 8px;
+        border-top: none;
+        border-left: 1px solid var(--border);
+        z-index: 40;
+      }
+
+      .nav-item {
+        flex: none;
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 12px 16px;
+        border-radius: 12px;
+        font-size: 13px;
+        font-weight: 700;
+        transition: background 0.18s, color 0.18s;
+      }
+      .nav-item i { font-size: 16px; width: 20px; text-align: center; }
+      .nav-item:hover { background: var(--bg-subtle); color: var(--primary); }
+      .nav-item.active {
+        background: var(--primary-light);
+        color: var(--primary);
+      }
+
+      /* توسيع البطاقات في الرئيسية على الشاشات الكبيرة */
+      #tab-home .stat-row {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+      }
+      #tab-invoice .invoice-card, #tab-settings .settings-card, #tab-statement .report-card {
+        padding: 20px;
+      }
+    }
+
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body>
 
@@ -200,6 +563,9 @@
       <div class="brand-title">المحاسب الذكي</div>
     </div>
     <div class="header-actions">
+      <button type="button" class="theme-toggle-btn" id="btn-theme-toggle" onclick="toggleDarkMode()" title="تبديل الوضع الداكن / الفاتح">
+        <i class="fa-solid fa-moon" id="theme-toggle-icon"></i>
+      </button>
       <button class="currency-badge" onclick="triggerCloudSync()" title="مزامنة سحابية">
         <i class="fa-solid fa-cloud-arrow-down"></i>
         <span>مزامنة</span>
@@ -215,6 +581,15 @@
     
     <!-- Tab 1: Dashboard -->
     <div id="tab-home" class="tab-content active">
+      <!-- المرحلة 4: شريط البحث الشامل -->
+      <div class="global-search-wrap" id="global-search-wrap">
+        <div class="global-search-input-box">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" id="global-search-input" class="global-search-input" placeholder="بحث سريع: عميل، مورد، حساب، فاتورة، أو صنف..." oninput="handleGlobalSearch(this.value)" onfocus="handleGlobalSearch(this.value)" autocomplete="off">
+        </div>
+        <div id="global-search-results" class="global-search-results"></div>
+      </div>
+
       <div class="hero-balance">
         <div class="hero-title">السيولة النقدية المتاحة (خزائن وبنوك)</div>
         <div class="hero-value"><span id="dash-cash">0.00</span> <span class="curr-symbol" style="font-size: 15px; font-weight: normal;">ر.س</span></div>
@@ -236,32 +611,29 @@
         <div class="stat-val" style="color:var(--success);"><span id="dash-inventory-val">0.00</span> <span class="curr-symbol" style="font-size:12px;">ر.س</span></div>
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
-        <button class="btn btn-primary" onclick="switchTab('tab-invoice')">
-          <i class="fa-solid fa-file-invoice-dollar"></i> إصدار فاتورة
-        </button>
-        <button class="btn btn-secondary" onclick="switchTab('tab-entry')">
-          <i class="fa-solid fa-plus-circle"></i> تسجيل قيد
-        </button>
+      <!-- المرحلة 3: الرسوم البيانية التفاعلية -->
+      <div class="charts-grid">
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div class="chart-card-title"><i class="fa-solid fa-chart-column" style="color:var(--primary);"></i> الإيرادات مقابل المصروفات</div>
+            <div class="chart-card-subtitle">تحليل شهري حي</div>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart-rev-exp"></canvas>
+          </div>
+        </div>
+        <div class="chart-card">
+          <div class="chart-card-header">
+            <div class="chart-card-title"><i class="fa-solid fa-chart-area" style="color:var(--success);"></i> اتجاه السيولة النقدية</div>
+            <div class="chart-card-subtitle">آخر الحركات</div>
+          </div>
+          <div class="chart-canvas-wrap">
+            <canvas id="chart-cash-trend"></canvas>
+          </div>
+        </div>
       </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px;">
-        <button class="btn btn-danger" onclick="openQuickExpenseModal()">
-          <i class="fa-solid fa-receipt"></i> تسجيل مصروف
-        </button>
-        <button class="btn btn-success" onclick="openOtherIncomeModal()">
-          <i class="fa-solid fa-hand-holding-dollar"></i> إيرادات أخرى / قبض
-        </button>
-      </div>
 
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px;">
-        <button class="btn btn-outline" style="border-style: solid; margin-bottom:0;" onclick="openItemCardModal()">
-          <i class="fa-solid fa-box-open"></i> بطاقة صنف جديدة
-        </button>
-        <button class="btn btn-outline" style="border-style: solid; margin-bottom:0;" onclick="openAddAccountModal()">
-          <i class="fa-solid fa-folder-plus"></i> إضافة حساب / أصل
-        </button>
-      </div>
     </div>
 
     <!-- Tab 2: Smart Invoices -->
@@ -775,6 +1147,39 @@
     </div>
   </nav>
 
+</div>
+
+<!-- المرحلة 4: الزر العائم السريع (FAB +) -->
+<div class="fab-container" id="fab-container">
+  <div class="fab-menu" id="fab-quick-menu">
+    <button type="button" class="fab-action-btn" onclick="fabQuickAction('ai_scan')">
+      <i class="fa-solid fa-camera" style="color:#10b981;"></i> مسح فاتورة بالكاميرا AI
+    </button>
+    <button type="button" class="fab-action-btn" onclick="fabQuickAction('sales')">
+      <i class="fa-solid fa-file-invoice-dollar" style="color:#2563eb;"></i> فاتورة مبيعات جديدة
+    </button>
+    <button type="button" class="fab-action-btn" onclick="fabQuickAction('purchase')">
+      <i class="fa-solid fa-cart-shopping" style="color:#f59e0b;"></i> فاتورة مشتريات جديدة
+    </button>
+    <button type="button" class="fab-action-btn" onclick="fabQuickAction('entry')">
+      <i class="fa-solid fa-plus-circle" style="color:#64748b;"></i> تسجيل قيد يومية
+    </button>
+    <button type="button" class="fab-action-btn" onclick="fabQuickAction('expense')">
+      <i class="fa-solid fa-receipt" style="color:#ef4444;"></i> تسجيل مصروف سريع
+    </button>
+    <button type="button" class="fab-action-btn" onclick="fabQuickAction('income')">
+      <i class="fa-solid fa-hand-holding-dollar" style="color:#10b981;"></i> سند قبض / إيراد آخر
+    </button>
+    <button type="button" class="fab-action-btn" onclick="fabQuickAction('item')">
+      <i class="fa-solid fa-box-open" style="color:#0284c7;"></i> بطاقة صنف جديدة
+    </button>
+    <button type="button" class="fab-action-btn" onclick="fabQuickAction('account')">
+      <i class="fa-solid fa-folder-plus" style="color:#7c3aed;"></i> إضافة حساب / أصل
+    </button>
+  </div>
+  <button type="button" class="fab-main-btn" id="fab-main-btn" onclick="toggleFabMenu()" title="إجراءات سريعة">
+    <i class="fa-solid fa-plus"></i>
+  </button>
 </div>
 
   <!-- Modal: نافذة المشاركة الشاملة متعددة القنوات -->
@@ -1317,7 +1722,7 @@
 </div>
 
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbziUp7MbuqLnhoqUeiUzR93by-ZZBnntfD6-kdP4vG9Rk_zbtz6IEPA-w1J8d7Ze4C7/exec";
+  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyRpVdBgk1abILGZbVnk_HesiUUI_M1j0POOLJbWf8TycF_ZjoUzKdZizhuZ0F92lEy/exec";
 
   function showToast(message, isError = false) {
     let toast = document.getElementById("appToast");
@@ -4875,6 +5280,335 @@ function openAddMemberModal() {
       checkCloudLicenseHeartbeat(false);
     }, 45000);
   });
+
+  // ================= الوضع الداكن / الفاتح =================
+  function applySavedTheme() {
+    const saved = localStorage.getItem('smart_ui_theme') || 'light';
+    const icon = document.getElementById('theme-toggle-icon');
+    if (saved === 'dark') {
+      document.body.classList.add('dark-mode');
+      if (icon) { icon.classList.remove('fa-moon'); icon.classList.add('fa-sun'); }
+    } else {
+      document.body.classList.remove('dark-mode');
+      if (icon) { icon.classList.remove('fa-sun'); icon.classList.add('fa-moon'); }
+    }
+  }
+
+  function toggleDarkMode() {
+    const isDark = document.body.classList.toggle('dark-mode');
+    localStorage.setItem('smart_ui_theme', isDark ? 'dark' : 'light');
+    const icon = document.getElementById('theme-toggle-icon');
+    if (icon) {
+      if (isDark) { icon.classList.remove('fa-moon'); icon.classList.add('fa-sun'); }
+      else { icon.classList.remove('fa-sun'); icon.classList.add('fa-moon'); }
+    }
+  }
+
+
+  // ================= المرحلة 3: محرك الرسوم البيانية التفاعلية (Chart.js) =================
+  let _revExpChartInstance = null;
+  let _cashTrendChartInstance = null;
+
+  function renderDashboardCharts() {
+    if (typeof Chart === 'undefined') return;
+    const revExpCanvas = document.getElementById('chart-rev-exp');
+    const cashCanvas = document.getElementById('chart-cash-trend');
+    if (!revExpCanvas || !cashCanvas) return;
+
+    const isDark = document.body.classList.contains('dark-mode');
+    const textColor = isDark ? '#cbd5e1' : '#475569';
+    const gridColor = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(15, 23, 42, 0.08)';
+
+    // تجميع الإيرادات (4xxx) والمصروفات (5xxx) شهرياً
+    const monthlyMap = {};
+    const cashByDate = {};
+
+    (ledgerEntries || []).forEach(e => {
+      const code = String(e.accountCode || '').trim();
+      const d = Number(e.debit) || 0;
+      const c = Number(e.credit) || 0;
+      const dateStr = String(e.date || '').trim();
+      const monthKey = dateStr.length >= 7 ? dateStr.substring(0, 7) : 'أخرى';
+
+      if (!monthlyMap[monthKey]) monthlyMap[monthKey] = { rev: 0, exp: 0 };
+      if (code.startsWith('4')) monthlyMap[monthKey].rev += (c - d);
+      if (code.startsWith('5')) monthlyMap[monthKey].exp += (d - c);
+
+      if (code.startsWith('111') && dateStr) {
+        cashByDate[dateStr] = (cashByDate[dateStr] || 0) + (d - c);
+      }
+    });
+
+    const sortedMonths = Object.keys(monthlyMap).sort().slice(-6);
+    const revLabels = sortedMonths.length ? sortedMonths : ['لا توجد بيانات'];
+    const revData = sortedMonths.length ? sortedMonths.map(m => Math.max(0, Number(monthlyMap[m].rev.toFixed(2)))) : [0];
+    const expData = sortedMonths.length ? sortedMonths.map(m => Math.max(0, Number(monthlyMap[m].exp.toFixed(2)))) : [0];
+
+    if (_revExpChartInstance) _revExpChartInstance.destroy();
+    _revExpChartInstance = new Chart(revExpCanvas.getContext('2d'), {
+      type: 'bar',
+      data: {
+        labels: revLabels,
+        datasets: [
+          {
+            label: 'الإيرادات',
+            data: revData,
+            backgroundColor: 'rgba(16, 185, 129, 0.85)',
+            borderRadius: 6,
+            maxBarThickness: 28
+          },
+          {
+            label: 'المصروفات',
+            data: expData,
+            backgroundColor: 'rgba(239, 68, 68, 0.82)',
+            borderRadius: 6,
+            maxBarThickness: 28
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { labels: { color: textColor, font: { family: 'Cairo', size: 11, weight: 'bold' } } }
+        },
+        scales: {
+          x: { ticks: { color: textColor, font: { family: 'Cairo', size: 10 } }, grid: { display: false } },
+          y: { ticks: { color: textColor, font: { family: 'Cairo', size: 10 } }, grid: { color: gridColor } }
+        }
+      }
+    });
+
+    // حساب الرصيد التراكمي للسيولة عبر التواريخ
+    const sortedDates = Object.keys(cashByDate).sort().slice(-10);
+    let runningCash = 0;
+    const cashLabels = [];
+    const cashData = [];
+    sortedDates.forEach(dt => {
+      runningCash += cashByDate[dt];
+      cashLabels.push(dt.length >= 10 ? dt.substring(5) : dt);
+      cashData.push(Number(runningCash.toFixed(2)));
+    });
+
+    if (_cashTrendChartInstance) _cashTrendChartInstance.destroy();
+    _cashTrendChartInstance = new Chart(cashCanvas.getContext('2d'), {
+      type: 'line',
+      data: {
+        labels: cashLabels.length ? cashLabels : ['بداية'],
+        datasets: [
+          {
+            label: 'السيولة',
+            data: cashData.length ? cashData : [0],
+            borderColor: '#2563eb',
+            backgroundColor: isDark ? 'rgba(37, 99, 235, 0.2)' : 'rgba(37, 99, 235, 0.1)',
+            fill: true,
+            tension: 0.35,
+            pointRadius: 3,
+            pointBackgroundColor: '#2563eb',
+            borderWidth: 2.5
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          x: { ticks: { color: textColor, font: { family: 'Cairo', size: 10 } }, grid: { display: false } },
+          y: { ticks: { color: textColor, font: { family: 'Cairo', size: 10 } }, grid: { color: gridColor } }
+        }
+      }
+    });
+  }
+
+  // ربط تحديث الرسوم تلقائياً عند تغيير الوضع الداكن/الفاتح أو تحديث لوحة التحكم
+  const _origToggleDarkMode = toggleDarkMode;
+  toggleDarkMode = function() {
+    _origToggleDarkMode();
+    setTimeout(renderDashboardCharts, 60);
+  };
+
+  const _origUpdateDashboardStats = updateDashboardStats;
+  updateDashboardStats = function() {
+    _origUpdateDashboardStats();
+    setTimeout(renderDashboardCharts, 40);
+  };
+
+
+
+  // ================= المرحلة 4: شريط البحث الشامل (Global Search) + الزر العائم (FAB) =================
+  function getAccountBalanceQuick(code) {
+    let bal = 0;
+    const acc = (chartOfAccounts || []).find(a => String(a.code) === String(code));
+    const isDebit = !acc || acc.nature === 'مدين';
+    (ledgerEntries || []).forEach(e => {
+      if (String(e.accountCode) === String(code)) {
+        const d = Number(e.debit) || 0;
+        const c = Number(e.credit) || 0;
+        bal += isDebit ? (d - c) : (c - d);
+      }
+    });
+    return bal;
+  }
+
+  function handleGlobalSearch(rawQuery) {
+    const resBox = document.getElementById('global-search-results');
+    if (!resBox) return;
+    const q = (rawQuery || '').trim().toLowerCase();
+    if (!q) {
+      resBox.classList.remove('open');
+      resBox.innerHTML = '';
+      return;
+    }
+
+    const matches = [];
+
+    // 1. البحث في دليل الحسابات والعملاء والموردين
+    (chartOfAccounts || []).forEach(acc => {
+      const text = `${acc.code} ${acc.name} ${acc.cat || ''}`.toLowerCase();
+      if (text.includes(q)) {
+        const bal = getAccountBalanceQuick(acc.code);
+        matches.push({
+          type: 'account',
+          code: acc.code,
+          title: `${acc.code} - ${acc.name}`,
+          sub: acc.cat || 'حساب مالي',
+          badge: `${bal.toLocaleString(undefined, { minimumFractionDigits: 2 })} ${baseCurrency}`
+        });
+      }
+    });
+
+    // 2. البحث في الفواتير
+    (smartInvoices || []).forEach(inv => {
+      const text = `${inv.id} ${inv.partyName || ''} ${inv.date || ''}`.toLowerCase();
+      if (text.includes(q)) {
+        matches.push({
+          type: 'invoice',
+          id: inv.id,
+          title: `فاتورة ${inv.type === 'sales' ? 'مبيعات' : 'مشتريات'} #${inv.id}`,
+          sub: `${inv.partyName || '-'} • ${inv.date || ''}`,
+          badge: `${Number(inv.grandTotal || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })} ${baseCurrency}`
+        });
+      }
+    });
+
+    // 3. البحث في أصناف المستودع
+    (inventoryItems || []).forEach(it => {
+      const text = `${it.code || ''} ${it.name || ''}`.toLowerCase();
+      if (text.includes(q)) {
+        matches.push({
+          type: 'item',
+          code: it.code,
+          title: `${it.name} (${it.code || ''})`,
+          sub: `صنف مستودع • التكلفة: ${Number(it.cost || 0).toFixed(2)}`,
+          badge: `متوفر: ${it.qty || 0}`
+        });
+      }
+    });
+
+    if (matches.length === 0) {
+      resBox.innerHTML = `<div style="padding:12px; text-align:center; font-size:12px; color:var(--text-muted);">لا توجد نتائج مطابقة لـ "${rawQuery}"</div>`;
+    } else {
+      resBox.innerHTML = matches.slice(0, 10).map(m => {
+        if (m.type === 'account') {
+          return `<div class="gs-item" onclick="selectSearchAccount('${m.code}')"><div><div class="gs-item-title"><i class="fa-solid fa-folder" style="color:var(--primary); margin-left:4px;"></i> ${m.title}</div><div class="gs-item-sub">${m.sub}</div></div><span class="gs-item-badge">${m.badge}</span></div>`;
+        } else if (m.type === 'invoice') {
+          return `<div class="gs-item" onclick="selectSearchInvoice('${m.id}')"><div><div class="gs-item-title"><i class="fa-solid fa-file-invoice" style="color:var(--warning); margin-left:4px;"></i> ${m.title}</div><div class="gs-item-sub">${m.sub}</div></div><span class="gs-item-badge">${m.badge}</span></div>`;
+        } else {
+          return `<div class="gs-item" onclick="selectSearchItem('${m.code}')"><div><div class="gs-item-title"><i class="fa-solid fa-box" style="color:var(--success); margin-left:4px;"></i> ${m.title}</div><div class="gs-item-sub">${m.sub}</div></div><span class="gs-item-badge">${m.badge}</span></div>`;
+        }
+      }).join('');
+    }
+    resBox.classList.add('open');
+  }
+
+  function closeGlobalSearch() {
+    const resBox = document.getElementById('global-search-results');
+    if (resBox) resBox.classList.remove('open');
+  }
+
+  function selectSearchAccount(code) {
+    closeGlobalSearch();
+    const stmtSel = document.getElementById('statement-account-selector');
+    if (stmtSel) {
+      stmtSel.value = code;
+      localStorage.setItem('smart_selected_statement_acc', code);
+    }
+    switchTab('tab-statement');
+    switchSubReport('ledger');
+    loadStatementData();
+  }
+
+  function selectSearchInvoice(invId) {
+    closeGlobalSearch();
+    if (typeof window.openInvoicePopup === 'function') {
+      window.openInvoicePopup(invId);
+    }
+  }
+
+  function selectSearchItem(code) {
+    closeGlobalSearch();
+    openItemCardModal(code);
+  }
+
+  document.addEventListener('click', function(ev) {
+    const wrap = document.getElementById('global-search-wrap');
+    if (wrap && !wrap.contains(ev.target)) {
+      closeGlobalSearch();
+    }
+    const fab = document.getElementById('fab-container');
+    if (fab && !fab.contains(ev.target)) {
+      closeFabMenu();
+    }
+  });
+
+  function toggleFabMenu() {
+    const menu = document.getElementById('fab-quick-menu');
+    const btn = document.getElementById('fab-main-btn');
+    if (!menu || !btn) return;
+    menu.classList.toggle('open');
+    btn.classList.toggle('open');
+  }
+
+  function closeFabMenu() {
+    const menu = document.getElementById('fab-quick-menu');
+    const btn = document.getElementById('fab-main-btn');
+    if (menu) menu.classList.remove('open');
+    if (btn) btn.classList.remove('open');
+  }
+
+  function fabQuickAction(type) {
+    closeFabMenu();
+    if (type === 'sales') {
+      switchTab('tab-invoice');
+      const t = document.getElementById('inv-type');
+      if (t) { t.value = 'sales'; handleInvoiceTypeChange(); }
+    } else if (type === 'purchase') {
+      switchTab('tab-invoice');
+      const t = document.getElementById('inv-type');
+      if (t) { t.value = 'purchase'; handleInvoiceTypeChange(); }
+    } else if (type === 'expense') {
+      openQuickExpenseModal();
+    } else if (type === 'income') {
+      openOtherIncomeModal();
+    } else if (type === 'entry') {
+      switchTab('tab-entry');
+    } else if (type === 'item') {
+      openItemCardModal();
+    } else if (type === 'account') {
+      openAddAccountModal();
+    } else if (type === 'ai_scan') {
+      switchTab('tab-invoice');
+      setTimeout(() => { startLiveCamera(); }, 150);
+    }
+  }
+
+
+  applySavedTheme();
+  setTimeout(renderDashboardCharts, 180);
+
 </script>
 
 </body>

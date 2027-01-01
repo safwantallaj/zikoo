@@ -3435,6 +3435,8 @@
       warehousesList.forEach(w => {
         let whUnits = 0, whVal = 0, lowCount = 0;
         inventoryItems.forEach(it => {
+          const hasWhRecord = !!(it.warehouseStock && Object.prototype.hasOwnProperty.call(it.warehouseStock, w.id));
+          if (!hasWhRecord) return;
           const q = getItemWarehouseQty(it, w.id);
           whUnits += q;
           whVal += q * (Number(it.cost) || 0);
@@ -3460,7 +3462,16 @@
       return;
     }
 
-    inventoryItems.forEach(it => {
+    const itemsToRender = (activeWh === 'ALL')
+      ? inventoryItems
+      : inventoryItems.filter(it => (it.warehouseStock && Object.prototype.hasOwnProperty.call(it.warehouseStock, activeWh)) || getItemWarehouseQty(it, activeWh) > 0);
+
+    if (itemsToRender.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding:15px; color:#64748b;">لا توجد أصناف مسجلة في هذا المستودع حالياً.</td></tr>`;
+      return;
+    }
+
+    itemsToRender.forEach(it => {
       const displayQty = getItemWarehouseQty(it, activeWh);
       const totalVal = displayQty * (Number(it.cost) || 0);
       let statusClass = 'ok';
